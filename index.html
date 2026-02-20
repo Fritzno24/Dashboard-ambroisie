@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+	<meta charset="latin-1">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Ambroisie Sherbrooke</title>
+
+	<!-- OpenLayers 9.0.0 imports -->
+	<script src="https://cdn.jsdelivr.net/npm/ol@v9.0.0/dist/ol.js"></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.0.0/ol.css">
+
+	<!-- Jquery 3.5.1 import -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+	<!-- Bootstrap 5.0.2 imports -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+		crossorigin="anonymous"></script>
+	<script src="https://kit.fontawesome.com/101507ea8a.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="css/style.css">
+
+	<!-- Echats -->
+	<script src="https://cdn.jsdelivr.net/npm/echarts@5"></script>
+
+</head>
+
+<body>
+	<div class="main-container" id="main-container">
+		<!-- Panneau latéral -->
+		<div id="side-panel">
+			<div id="side-panel-header">
+				<h3 id="side-panel-title">Titre du panneau</h3>
+				<div id="side-panel-close"><i class="fas fa-times"></i></div>
+			</div>
+			<div id="side-panel-content">
+				<!-- Dynamic content goes here -->
+			</div>
+		</div>
+
+		<!-- La carte  -->
+		<div id="map">
+			<div id="map-header">Tableau de bord analytique de l'ambroisie à Sherbrooke</div>
+			<div id="map-controls-container">
+				<div id="mouse-position"></div>
+				<div id="scale-container"></div>
+			</div>
+			<div id="map-btn-row">
+				<div id="couches" class="map-btn-box" title="Couches"><i class="fas fa-layer-group"></i></div>
+				<div id="basemap" class="map-btn-box" title="Fond de carte"><i class="fas fa-map"></i></div>
+				<div id="zoom" class="map-btn-box" title="Zoom par secteur"><i class="fa fa-binoculars"></i></div>
+				<div id="info" class="map-btn-box" title="Informations"><i class="fas fa-info-circle"></i></div>
+				<div id="dashboard" class="map-btn-box" title="Analyses"><i
+						class="fa-sharp fa-solid fa-chart-column"></i></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées de la couche trajet-->
+	<div class="modal fade" id="metadataLayer1" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-trajet">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Trajets</strong></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;">Données géospatiales représentant l’ensemble des trajets effectués
+						lors des campagnes de collecte terrain visant à recenser la présence et l’emplacement de
+						l’ambroisie à feuilles d’armoise à l’échelle de la ville de Sherbrooke. Ces données
+						correspondent aux traces GPS enregistrées durant les déplacements sur le terrain et permettent
+						de documenter la couverture spatiale de la collecte. Elles constituent un élément essentiel pour
+						l’évaluation de la
+						représentativité spatiale des observations, la validation des données citoyennes et l’analyse du
+						contexte environnemental associé à la présence de l’ambroisie.</p>
+				</div>
+				<div class="modal-footer">
+					<p> <strong>Source:</strong> Collecte de terrain</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées de la couche route-->
+	<div class="modal fade" id="metadataLayer2" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-route">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Routes</strong></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;"> Couche de données géospatiales représentant le réseau routier
+						national du Canada sous forme numérique, incluant les axes de circulation majeurs et secondaires
+						présents sur le territoire de la ville de Sherbrooke. Cette couche intègre des attributs
+						descriptifs tels que la dénomination des voies, leur type fonctionnel, leur orientation ainsi
+						que les plages d’adresses associées. Elle constitue un élément fondamental pour l’analyse
+						spatiale du contexte urbain, notamment pour l’étude des liens entre la distribution de
+						l’ambroisie, les infrastructures de transport et les zones anthropisées.</p>
+					<p style="text-align: justify;">Dans le cadre de ce projet, cette couche sert également de support
+						cartographique pour la
+						localisation des
+						observations et l’interprétation des dynamiques de dispersion de l’espèce le long des corridors
+						routiers.</p>
+				</div>
+				<div class="modal-footer">
+					<p style="text-align: left;"><strong>Source:</strong> Gouvernement du Canada</p>
+					<p><strong>Lien d'acquisition:</strong>
+						<a href="https://www12.statcan.gc.ca/census-recensement/2011/geo/RNF-FRR/index-s-fra.cfm?year=25"
+							target="_blank">Fichiers du réseau routier</a>
+					</p>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées de la couche Ambroisie-->
+	<div class="modal fade" id="metadataLayer3" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-ambroisie">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Ambroisie</strong></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;">Données géospatiales ponctuelles représentant les observations de
+						l’herbe à poux (Ambrosia artemisiifolia) collectées sur le territoire de la ville de Sherbrooke.
+						Ces données proviennent de la plateforme d'iNaturalist et sont associées à
+						des preuves visuelles sous forme de photographies, permettant la validation taxonomique des
+						observations. Chaque observation est géoréférencée et accompagnée de métadonnées descriptives
+						telles que la date d’observation, le statut de validation, l’observateur et les informations
+						contextuelles disponibles.</p>
+					<p style="text-align: justify;"> Les données sont accessibles sous différents formats, notamment
+						sous
+						forme de photographies, de fichiers tabulaires (CSV) ou via une interface web interactive, et
+						peuvent être extraites et intégrées dans des applications SIG Web au moyen de l’API
+						d’iNaturalist.</p>
+					<p style="text-align: justify;">Dans le cadre de ce projet, ces données constituent la principale
+						source
+						d’information pour l’analyse spatiale et la cartographie de la distribution de l’ambroisie à
+						l’échelle urbaine.</p>
+				</div>
+				<div class="modal-footer">
+					<p><strong>Source:</strong> Collecte de terrain/iNaturalist</p>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées des types de sol-->
+	<div class="modal fade" id="metadataLayer4" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-type-sol">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Types de sol</strong></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;"> Couche de données géospatiales représentant la couverture
+						pédologique du Québec, disponible sous forme de feuillets cartographiques à l’échelle de 1 :20
+						000. Cette couche décrit la répartition spatiale des différents types de sols présents sur le
+						territoire étudié, incluant leurs caractéristiques pédologiques dominantes. Elle constitue une
+						information essentielle pour l’analyse du contexte environnemental, notamment pour l’étude des
+						relations entre les propriétés des sols et la présence ou la propagation de l’herbe à poux.</p>
+					<p style="text-align:justify">Dans
+						le cadre de ce projet, la couche pédologique est utilisée comme donnée de référence afin de
+						contextualiser les observations d’ambroisie et d’identifier les types de sols susceptibles de
+						favoriser son implantation à l’échelle régionale.
+					</p>
+				</div>
+				<div class="modal-footer">
+					<p><strong>Source:</strong> Institut de recherche et de Développement en
+						Agroenvironnement (IRDA)
+					<p>
+					<p><strong>Lien d'acquisition :</strong>
+						<a href="https://irda.qc.ca/fr/outils/donnees-pedologiques-sols/cartes-pedologiques-quebec-irda/"
+							target="_blank">Cartes pédologiques du Québec-IRDA</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées de la couche affectation des sols-->
+	<div class="modal fade" id="metadataLayer5" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-affectation-sol">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Affectation des
+							sols</strong></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;">Couche de données géospatiales représentant le découpage du
+						territoire de la ville de Sherbrooke en différents secteurs selon la vocation des sols. Cette
+						couche décrit l’affectation fonctionnelle du territoire, incluant notamment les zones
+						résidentielles, commerciales, industrielles, institutionnelles et espaces publiques.
+						Elle constitue une information clé pour l’analyse spatiale, permettant d’examiner les relations
+						entre l’occupation du sol, les activités humaines et la distribution de l’herbe à poux.</p>
+					<p style="text-align: justify;">Dans le
+						cadre de ce projet, cette couche est utilisée pour contextualiser les observations d’ambroisie,
+						identifier les secteurs à risque et appuyer l’interprétation des dynamiques de propagation en
+						milieu urbain.</p>
+				</div>
+				<div class="modal-footer">
+					<p> <strong>Source:</strong> Ville de Sherbrooke</p>
+					<p><strong>Lien d'acquisition :</strong> <a
+							href="https://donneesouvertes-sherbrooke.opendata.arcgis.com/datasets/34527d5b13034195bc3029f4988e5de4_0/explore"
+							target="_blank"> Affectation des sols - données ouvertes</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Métadonnées de la couche Arrondissement-->
+	<div class="modal fade" id="metadataLayer6" tabindex="-1" aria-labelledby="metadataLayer1Label" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header-arrondissement">
+					<h5 class="modal-title" id="metadataLayer1Label"> <strong>Métadonnées - Arrondissement</strong>
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<h6>Description</h6>
+					<p style="text-align: justify;"> Couche de données géospatiales représentant les limites
+						administratives des différents arrondissements de la ville de Sherbrooke. Cette couche
+						polygonale permet de structurer le territoire selon les unités administratives locales et
+						constitue un référentiel spatial essentiel pour l’analyse et la synthèse des informations
+						géographiques.</p>
+					<p style="text-align: justify;">Dans le cadre de ce projet, elle est utilisée pour agréger et
+						comparer les
+						observations d’herbe à poux à l’échelle des arrondissements, facilitant ainsi l’analyse
+						spatiale, la production de statistiques territoriales et le soutien à la prise de décision
+						municipale en matière de gestion et de lutte contre l’ambroisie.
+					</p>
+				</div>
+				<div class="modal-footer">
+					<p> <strong>Source:</strong> Ville de Sherbrooke</p>
+					<p><strong>Lien d'acquisition :</strong> <a
+							href="https://www.donneesquebec.ca/recherche/dataset/b9dead8be4ea41f695ce5f82f0d5e93e_0"
+							target="_blank">Arrondissement de Sherbrooke</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Lien vers le script séparé -->
+	<script src="js/script.js"></script>
+</body>
+
+</html>
